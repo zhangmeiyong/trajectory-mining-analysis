@@ -1,0 +1,101 @@
+/* ============================================================
+ * 航迹分析页面样式（作用域：.trajectory-page）
+ * 从 Vue2航迹组件 项目 styles.css 适配而来：
+ * - CSS 变量从 :root 收敛到 .trajectory-page（其中 --text-primary 等
+ *   与后台框架变量同名，全局定义会互相覆盖）
+ * - el-table / el-button 等覆盖限定在页面内，避免污染航迹挖掘模块的
+ *   蓝色系 Element 覆盖；挂载到 body 的系统状态下拉保持全局
+ * - .el-message 不再单独覆盖，沿用全局 element-dark.css 的暗色提示
+ * ============================================================ */
+
+.trajectory-page {
+  /* Primitive palette */
+  --navy-980: oklch(0.145 0.025 245);
+  --navy-950: oklch(0.175 0.028 240);
+  --navy-920: oklch(0.205 0.03 235);
+  --navy-880: oklch(0.245 0.035 230);
+  --cyan-450: oklch(0.82 0.135 220);
+  --slate-100: oklch(0.91 0.02 225);
+  --slate-300: oklch(0.76 0.025 225);
+  --slate-500: oklch(0.61 0.025 230);
+
+  /* Semantic tokens */
+  --surface-page: var(--navy-980);
+  --surface-header: var(--navy-950);
+  --surface-sidebar: var(--navy-950);
+  --surface-chart: var(--navy-980);
+  --surface-chart-header: var(--navy-950);
+  --surface-compare: var(--navy-920);
+  --surface-control: var(--navy-920);
+  --text-primary: var(--slate-100);
+  --text-secondary: var(--slate-300);
+  --text-tertiary: var(--slate-500);
+  --accent-primary: var(--cyan-450);
+  --border-default: oklch(0.31 0.035 230);
+  --border-strong: oklch(0.39 0.04 225);
+  --color-classic: oklch(0.71 0.035 230);
+  --status-safe: oklch(0.8 0.15 160);
+  --font-data: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+.trajectory-page ::-webkit-scrollbar { width: 6px; height: 6px; }
+.trajectory-page ::-webkit-scrollbar-track { background: transparent; }
+.trajectory-page ::-webkit-scrollbar-thumb { background: #294455; border-radius: 6px; }
+.trajectory-page button:focus-visible,
+.trajectory-page [tabindex]:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+.trajectory-page ::selection { background: rgba(34, 211, 238, .25); }
+
+/* ========== Element UI 覆盖（组件渲染在页面内，可安全收敛） ========== */
+.trajectory-page .el-table, .trajectory-page .el-table__expanded-cell { background: transparent !important; color: #c6d5df; }
+.trajectory-page .el-table::before, .trajectory-page .el-table::after { background-color: #203645 !important; }
+.trajectory-page .el-table th.el-table__cell {
+  height: 38px;
+  padding: 0;
+  background: #0c1824;
+  border-bottom: 1px solid #263d4d;
+  color: #8fa6b6;
+  font-size: 12px;
+  font-weight: 500;
+}
+.trajectory-page .el-table td.el-table__cell { height: 42px; padding: 0; border-bottom: 1px solid rgba(38,61,77,.52); }
+.trajectory-page .el-table .cell { padding-left: 10px; padding-right: 10px; line-height: 1.3; }
+.trajectory-page .el-table__body tr { background: transparent; }
+.trajectory-page .el-table__body tr:hover > td.el-table__cell { background: rgba(34,211,238,.045) !important; }
+.trajectory-page .el-table__body tr.current-row > td.el-table__cell { background: rgba(34,211,238,.095) !important; }
+.trajectory-page .el-table__body tr.current-row td.el-table__cell:first-child { box-shadow: inset 2px 0 #22d3ee; }
+.trajectory-page .el-table__body tr { cursor: pointer; }
+.trajectory-page .el-table__empty-block { background: transparent; }
+.trajectory-page .el-table__empty-text { color: #71899b; }
+.trajectory-page .el-tag--mini { height: 20px; padding: 0 6px; line-height: 18px; border-color: #2b4354; background: #101e2b; color: #93a9b8; }
+.trajectory-page .el-button { border-radius: 4px; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+.trajectory-page .el-button:active { transform: translateY(1px); }
+.trajectory-page .el-button--primary { border-color: #22d3ee; background: #22d3ee; color: #06212a; }
+.trajectory-page .el-button--primary:hover, .trajectory-page .el-button--primary:focus { border-color: #67e8f9; background: #67e8f9; color: #061a22; }
+.trajectory-page .el-button--primary.is-disabled, .trajectory-page .el-button--primary.is-disabled:hover { border-color: #28505b; background: #183640; color: #77949c; }
+.trajectory-page .el-button.is-loading { opacity: .82; }
+.trajectory-page .el-loading-mask { background-color: rgba(5, 12, 20, .76); }
+.trajectory-page .el-loading-spinner .path { stroke: #22d3ee; }
+.trajectory-page .el-loading-spinner .el-loading-text { color: #9ec5d3; }
+.trajectory-page .el-empty__description p { color: #849bab; }
+
+/* ========== 系统状态下拉菜单：挂载到 body，使用全局类保持暗色主题 ========== */
+.system-status-dropdown.el-dropdown-menu { min-width: 236px; padding: 6px; border-color: #2b4354; background: #0d1b27; box-shadow: 0 12px 32px rgba(0,0,0,.38); }
+.system-status-dropdown.el-dropdown-menu .popper__arrow { border-bottom-color: #2b4354; }
+.system-status-dropdown.el-dropdown-menu .popper__arrow::after { border-bottom-color: #0d1b27; }
+.system-status-dropdown .el-dropdown-menu__item { padding: 0 10px; border-radius: 3px; color: #c6d5df; line-height: 42px; }
+.system-status-dropdown .el-dropdown-menu__item:not(.is-disabled):hover,
+.system-status-dropdown .el-dropdown-menu__item:not(.is-disabled):focus,
+.system-status-dropdown .el-dropdown-menu__item.is-active { background: rgba(34,211,238,.08); color: #e2edf4; }
+.status-option { display: grid; grid-template-columns: 8px 68px 1fr; align-items: center; gap: 9px; }
+.status-option__dot { width: 7px; height: 7px; border-radius: 50%; }
+.status-option small { color: #71899b; font-size: 11px; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trajectory-page *,
+  .trajectory-page *::before,
+  .trajectory-page *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

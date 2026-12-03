@@ -1,0 +1,84 @@
+/* ========== Element UI 深色主题覆盖（仅影响 el-* 组件） ========== */
+.el-button { height: 32px; border-radius: 4px; border-color: var(--border-light); background: var(--surface-2); color: var(--text); padding: 0 14px; transition: all .18s ease; }
+.el-button:hover, .el-button:focus { color: #bcd4ff; border-color: #487aca; background: #203453; }
+.el-button--primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.el-button--primary:hover, .el-button--primary:focus { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.el-button--text { border: 0; background: transparent; color: #71a5ff; height: auto; padding: 4px; }
+.el-button.is-disabled, .el-button.is-disabled:hover, .el-button--primary.is-plain.is-disabled, .el-button--primary.is-plain.is-disabled:hover { background: var(--surface-2); border-color: var(--border); color: #637085; }
+.el-input__inner, .el-textarea__inner { background: #111b2c; border-color: var(--border-light); color: var(--text); border-radius: 4px; }
+.el-input__inner { height: 32px; line-height: 32px; }
+.el-input__inner:hover, .el-textarea__inner:hover { border-color: #4b6488; }
+.el-input__inner:focus, .el-textarea__inner:focus { border-color: var(--primary); }
+.el-input__inner::placeholder, .el-textarea__inner::placeholder { color: #647186; }
+.el-input__icon { line-height: 32px; color: #8190a6; }
+.el-select .el-input.is-focus .el-input__inner { border-color: var(--primary); }
+.el-select-dropdown, .el-picker-panel { background: var(--surface-2); border-color: var(--border-light); color: var(--text); }
+.el-select-dropdown__item { color: var(--text-secondary); }
+.el-select-dropdown__item.hover, .el-select-dropdown__item:hover { background: #253652; color: #e5edf9; }
+.el-select-dropdown__item.selected { color: #72a7ff; }
+.el-popper[x-placement^=bottom] .popper__arrow { border-bottom-color: var(--border-light); }
+.el-popper[x-placement^=bottom] .popper__arrow::after { border-bottom-color: var(--surface-2); }
+.el-date-editor.el-input, .el-date-editor.el-input__inner { width: 230px; }
+.el-date-editor .el-range-separator { color: var(--text-muted); width: 22px; line-height: 26px; }
+.el-date-editor .el-range-input { background: transparent; color: var(--text); }
+.el-date-editor .el-range__icon { line-height: 25px; }
+.el-date-editor .el-range__close-icon { line-height: 25px; }
+.el-picker-panel__body-wrapper, .el-picker-panel__body { background: var(--surface-2); }
+.el-date-range-picker__content.is-left { border-color: var(--border); }
+.el-date-table th { color: var(--text-secondary); border-color: var(--border); }
+.el-date-table td.available:hover { color: #73a6ff; }
+.el-date-table td.today span { color: #73a6ff; }
+.el-date-table td.in-range div, .el-date-table td.in-range div:hover { background: #233858; }
+.el-date-table td.start-date span, .el-date-table td.end-date span { background: var(--primary); }
+.el-picker-panel__icon-btn, .el-date-range-picker__header { color: var(--text-secondary); }
+.el-table { background: transparent; color: var(--text); font-size: 12px; }
+.el-table::before, .el-table--border::after, .el-table--group::after { background: var(--border); }
+.el-table th.el-table__cell { background: var(--surface-2); color: #9eacbd; font-weight: 500; border-bottom: 1px solid var(--border); padding: 9px 0; }
+.el-table td.el-table__cell { border-bottom: 1px solid #26364d; padding: 9px 0; }
+.el-table tr { background: var(--surface); }
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell { background: #172032; }
+.el-table__body tr.hover-row > td.el-table__cell, .el-table__body tr:hover > td.el-table__cell { background: #1c2b43 !important; }
+.el-table .cell { line-height: 20px; }
+.el-table__empty-block { background: var(--surface); }
+.el-table__empty-text { color: var(--text-muted); }
+.el-table .warning-row td.el-table__cell { background: rgba(255,77,79,.055); }
+.el-table .current-row > td.el-table__cell { background: rgba(30,111,255,.14) !important; }
+.el-checkbox__inner { background: transparent; border-color: #60718a; }
+.el-checkbox__input.is-checked .el-checkbox__inner, .el-checkbox__input.is-indeterminate .el-checkbox__inner { background: var(--primary); border-color: var(--primary); }
+.el-checkbox__input.is-checked + .el-checkbox__label { color: #79a9ff; }
+.el-checkbox__label { color: var(--text-secondary); }
+.el-radio__inner { background: transparent; border-color: #60718a; }
+.el-radio__input.is-checked .el-radio__inner { background: var(--primary); border-color: var(--primary); }
+.el-radio__input.is-checked + .el-radio__label { color: #79a9ff; }
+.el-tree { background: transparent; color: var(--text-secondary); }
+.el-tree-node__content { height: 32px; border-radius: 3px; }
+.el-tree-node__content:hover { background: #1d2c43; }
+.el-tree-node.is-current > .el-tree-node__content { background: rgba(30,111,255,.15); color: #79a9ff; }
+.el-tree-node__expand-icon { color: #7f8da2; }
+.el-dialog { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 7px; box-shadow: 0 18px 55px rgba(0,0,0,.45); max-width: calc(100vw - 32px); }
+.el-dialog__title { color: #f0f4f9; font-size: 15px; }
+.el-dialog__header { border-bottom: 1px solid var(--border); padding: 17px 20px; }
+.el-dialog__headerbtn { top: 18px; }
+.el-dialog__headerbtn .el-dialog__close { color: var(--text-muted); }
+.el-dialog__body { color: var(--text); padding: 20px; }
+.el-dialog__footer { padding: 12px 20px 18px; }
+.v-modal { opacity: .68; }
+.el-form-item__label { color: var(--text-secondary); }
+.el-message-box { background: var(--surface-2); border-color: var(--border-light); }
+.el-message-box__title { color: var(--text); }
+.el-message-box__content { color: var(--text-secondary); }
+.el-message { background: #20304a; border-color: #3a5276; }
+.el-message .el-message__content { color: #e6edf7; }
+.el-loading-mask { background: rgba(11,18,32,.76); }
+.el-progress-bar__outer { background: #26364d; }
+.el-pagination { color: var(--text-secondary); }
+.el-pagination button { background: transparent; color: var(--text-secondary); }
+.el-pagination .el-pager li { background: transparent; color: var(--text-secondary); }
+.el-pagination .el-pager li.active { color: #72a7ff; }
+.el-tabs__item { color: var(--text-secondary); }
+.el-tabs__item.is-active { color: #72a7ff; }
+.el-tabs__active-bar { background: var(--primary); }
+.el-tabs__nav-wrap::after { background: var(--border); }
+.el-switch__core { border-color: var(--border-light); background: var(--surface-3); }
+.el-drawer { background: var(--surface); color: var(--text); }
+.el-drawer__header { color: var(--text); }

@@ -1,0 +1,433 @@
+/* ============================================================
+ * 航迹挖掘页面样式（作用域：.mining-page）
+ * 从 Kimi_Agent_四模块航迹页面 项目 styles.css 适配而来：
+ * - 剥离 html/body/#app 等全局重置（避免影响后台框架）
+ * - 布局类统一收敛到 .mining-page 之下
+ * ============================================================ */
+
+:root {
+  --primary: #1e6fff;
+  --primary-hover: #3d86ff;
+  --danger: #ff6568;
+  --warning: #f5a544;
+  --success: #62cf71;
+  --cyan: #22c7b8;
+  --text: #e6e8eb;
+  --text-secondary: #a6b0bf;
+  --text-muted: #7e8999;
+  --bg: #0b1220;
+  --surface: #141d2e;
+  --surface-2: #1a2538;
+  --surface-3: #202c44;
+  --border: #2a3a52;
+  --border-light: #344763;
+}
+
+.mining-page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 75% -20%, rgba(30,111,255,.07), transparent 40%), var(--bg);
+  border-radius: var(--border-radius);
+}
+
+.mining-page button { cursor: pointer; }
+.mining-page ::selection { background: rgba(30,111,255,.35); }
+.mining-page ::-webkit-scrollbar { width: 7px; height: 7px; }
+.mining-page ::-webkit-scrollbar-track { background: #101a2a; }
+.mining-page ::-webkit-scrollbar-thumb { background: #3a4d68; border-radius: 6px; }
+
+/* ========== 模块导航 Tab ========== */
+.mining-nav {
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  padding: 0 20px;
+  background: #0d1626;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 20;
+}
+.mining-nav .nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 24px;
+  border: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  transition: color .18s ease, background .18s ease;
+}
+.mining-nav .nav-item:hover { color: var(--text); background: rgba(255,255,255,.025); }
+.mining-nav .nav-item.active { color: #72a7ff; background: rgba(30,111,255,.06); }
+.mining-nav .nav-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  left: 20px;
+  right: 20px;
+  background: var(--primary);
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 -2px 8px rgba(30,111,255,.3);
+}
+.mining-nav .nav-item i { font-size: 16px; }
+.mining-nav .nav-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  background: rgba(250,140,22,.15);
+  color: #ffb55f;
+  border-radius: 9px;
+  font-size: 10px;
+}
+.mining-nav .nav-note {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding-right: 8px;
+}
+
+/* ========== 内容区 ========== */
+.mining-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: module;
+}
+.mining-content > div:last-child {
+  flex: 1 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: module;
+}
+
+.mining-page .maintenance-page,
+.mining-page .activity-page,
+.mining-page .classic-page,
+.mining-page .comparison-page {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: module;
+}
+
+/* ========== 页面标题 ========== */
+.mining-page .page-heading {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.mining-page .page-heading h1 {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
+  margin: 0 0 3px;
+  color: #f2f5fa;
+  letter-spacing: .5px;
+}
+.mining-page .page-heading p { margin: 0; color: var(--text-muted); font-size: 12px; }
+.mining-page .page-heading-meta {
+  text-align: right;
+  color: var(--text-muted);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+}
+.mining-page .page-heading-meta strong {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-family: Consolas, monospace;
+}
+
+/* ========== 面板 ========== */
+.mining-page .panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mining-page .panel-header {
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(26,37,56,.38);
+}
+.mining-page .panel-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mining-page .panel-title-wrap h2 { margin: 0; color: #e9eef5; font-size: 14px; font-weight: 600; }
+.mining-page .panel-title-wrap p { margin: 1px 0 0; color: var(--text-muted); font-size: 11px; }
+.mining-page .section-symbol {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 2px solid #5b96ff;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 7px rgba(30,111,255,.25);
+}
+.mining-page .panel-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mining-page .panel-body { padding: 14px; flex: 1 1 auto; min-height: 0; }
+.mining-page .panel-flush-body { padding: 0; flex: 1 1 auto; min-height: 0; }
+
+/* ========== 工具栏 ========== */
+.mining-page .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.mining-page .toolbar-label { color: var(--text-secondary); font-size: 12px; margin-left: 4px; }
+.mining-page .toolbar-spacer { flex: 1; }
+.mining-page .filter-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mining-page .filter-hint strong { color: #80adff; font-weight: 500; }
+
+/* ========== 指标卡 ========== */
+.mining-page .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.mining-page .metric-card {
+  position: relative;
+  min-height: 78px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.mining-page .metric-card::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  bottom: -35px;
+  width: 100px;
+  height: 70px;
+  background: radial-gradient(ellipse, rgba(30,111,255,.09), transparent 70%);
+}
+.mining-page .metric-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mining-page .metric-label i { color: #637891; font-size: 16px; }
+.mining-page .metric-value {
+  color: #f0f4f9;
+  font-size: 24px;
+  line-height: 1.3;
+  font-family: "DIN Alternate", Consolas, sans-serif;
+  margin-top: 4px;
+}
+.mining-page .metric-value small {
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+.mining-page .metric-trend { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.mining-page .metric-trend .up { color: var(--success); }
+.mining-page .metric-trend .warn { color: var(--warning); }
+
+/* ========== 栅格布局 ========== */
+.mining-page .two-column {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+.mining-page .wide-narrow {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(340px,1fr);
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+.mining-page .narrow-wide {
+  display: grid;
+  grid-template-columns: minmax(300px,.8fr) minmax(0,1.7fr);
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+.mining-page .two-column .panel,
+.mining-page .wide-narrow .panel,
+.mining-page .narrow-wide .panel { margin-bottom: 0; height: 100%; }
+
+/* ========== 文字工具类 ========== */
+.mining-page .text-muted { color: var(--text-muted); }
+.mining-page .text-primary { color: #72a7ff; }
+.mining-page .text-warning { color: var(--warning); }
+.mining-page .text-success { color: var(--success); }
+.mining-page .mono { font-family: Consolas, "SFMono-Regular", monospace; }
+
+/* ========== 状态标签 ========== */
+.mining-page .status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mining-page .status-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.mining-page .status-tag.success { background: rgba(82,196,26,.11); color: #76d987; }
+.mining-page .status-tag.warning { background: rgba(250,140,22,.12); color: #ffb45d; }
+.mining-page .status-tag.danger { background: rgba(255,77,79,.12); color: #ff7b7e; }
+.mining-page .status-tag.info { background: rgba(30,111,255,.13); color: #79a9ff; }
+.mining-page .status-tag.off { background: rgba(140,140,140,.12); color: #a0a8b5; }
+
+/* ========== 链接按钮 ========== */
+.mining-page .link-button {
+  border: 0;
+  padding: 3px 5px;
+  background: transparent;
+  color: #69a0ff;
+  font-size: 12px;
+}
+.mining-page .link-button:hover { color: #9ac0ff; }
+.mining-page .link-button.danger { color: #ff8588; }
+.mining-page .link-button:disabled { color: #536176; cursor: not-allowed; }
+
+/* ========== 图表 / 地图 ========== */
+.mining-page .echart { width: 100%; min-width: 0; }
+.mining-page .map-shell {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #0d1829;
+}
+.mining-page .map-canvas { width: 100%; height: 100%; min-height: 180px; }
+.mining-page .map-overlay-note {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 2;
+  padding: 5px 9px;
+  background: rgba(13,22,38,.82);
+  border: 1px solid rgba(58,76,102,.7);
+  color: #91a2b9;
+  font-size: 11px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.mining-page .legend-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.mining-page .legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.mining-page .legend-circle {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--warning);
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.mining-page .empty-state { padding: 36px; text-align: center; color: var(--text-muted); }
+.mining-page .pulse-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(98,207,113,.55);
+}
+
+/* ========== OpenLayers 控件 ========== */
+.mining-page .ol-control button {
+  background: rgba(26,37,56,.9);
+  color: #c4d3e7;
+  border: 1px solid #3a4c66;
+  border-radius: 3px;
+}
+.mining-page .ol-control button:hover { background: #263b5c; }
+.mining-page .ol-attribution { display: none; }
+
+/* ========== 响应式 ========== */
+@media (max-width: 1100px) {
+  .mining-page .page-heading-meta { display: none; }
+  .mining-nav .nav-note { display: none; }
+  .mining-nav .nav-item { padding: 0 15px; }
+  .mining-page .wide-narrow,
+  .mining-page .narrow-wide { grid-template-columns: 1fr; }
+  .mining-page .metric-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .mining-nav { padding: 0; overflow-x: auto; }
+  .mining-nav .nav-item { min-width: max-content; padding: 0 13px; font-size: 12px; }
+  .mining-nav .nav-item i,
+  .mining-nav .nav-badge { display: none; }
+  .mining-content { padding: 14px 12px 24px; }
+  .mining-page .page-heading h1 { font-size: 18px; }
+  .mining-page .two-column { grid-template-columns: 1fr; }
+  .mining-page .metric-grid { gap: 8px; }
+  .mining-page .metric-card { padding: 12px; }
+  .mining-page .metric-value { font-size: 21px; }
+  .mining-page .toolbar { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mining-page *,
+  .mining-page *::before,
+  .mining-page *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

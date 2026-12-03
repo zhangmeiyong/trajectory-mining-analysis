@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#ff4b4b" stop-opacity=".22"/><stop offset="1" stop-color="#2b0b12" stop-opacity=".84"/></radialGradient>
+    <linearGradient id="arrow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffabab"/><stop offset=".55" stop-color="#ff4c4c"/><stop offset="1" stop-color="#db2929"/></linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff4c4c" stop-opacity=".72"/><stop offset="1" stop-color="#ff4c4c" stop-opacity=".12"/></linearGradient>
+  </defs>
+  <rect width="140" height="140" fill="transparent"/>
+  <path d="M54 88 70 119 86 88 70 100Z" fill="url(#tail)"/>
+  <path d="M70 93v36" stroke="#ff6464" stroke-opacity=".82" stroke-width="2"/>
+  <circle cx="70" cy="49" r="48" fill="url(#bg)" stroke="#ff6363" stroke-opacity=".72" stroke-width="2"/>
+  <circle cx="70" cy="49" r="41" fill="none" stroke="#ff8a8a" stroke-opacity=".16" stroke-width="1.5"/>
+  <path d="M70 87.5 47.1 60.6h13.7V27.5h18.4v33.1h13.7L70 87.5Z" fill="url(#arrow)"/>
+  <circle cx="70" cy="133" r="5" fill="#2b1016" stroke="#ff8b8b" stroke-width="1.6"/>
+  <circle cx="70" cy="133" r="1.8" fill="#ffd0d0"/>
+</svg>

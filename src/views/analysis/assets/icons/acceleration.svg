@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#ffab24" stop-opacity=".22"/><stop offset="1" stop-color="#291a06" stop-opacity=".86"/></radialGradient>
+    <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd56a"/><stop offset=".55" stop-color="#ffad24"/><stop offset="1" stop-color="#ff8318"/></linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffad24" stop-opacity=".72"/><stop offset="1" stop-color="#ffad24" stop-opacity=".12"/></linearGradient>
+  </defs>
+  <rect width="140" height="140" fill="transparent"/>
+  <path d="M54 88 70 119 86 88 70 100Z" fill="url(#tail)"/>
+  <path d="M70 93v36" stroke="#ffb53d" stroke-opacity=".84" stroke-width="2"/>
+  <circle cx="70" cy="49" r="48" fill="url(#bg)" stroke="#ffaf35" stroke-opacity=".72" stroke-width="2"/>
+  <path d="M38 64a33 33 0 1 1 64 0" fill="none" stroke="url(#gauge)" stroke-width="4.5" stroke-linecap="round"/>
+  <g stroke="#ffc45a" stroke-width="2.2" stroke-linecap="round" opacity=".82"><path d="M70 13.6v5.7"/><path d="M46 22.7l4.6 4.6"/><path d="M94 22.7l-4.6 4.6"/><path d="M35.7 50.1h5.7"/><path d="M98.6 50.1h5.7"/></g>
+  <path d="M70 50.1 90.6 33" stroke="#ffc353" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="70" cy="50.1" r="5.1" fill="#ffc45b"/>
+  <path d="m71 51-12.5 19.5h11.4l-4.5 17.1 20.5-27.4H73.3l5.7-9.2Z" fill="url(#gauge)"/>
+  <circle cx="70" cy="133" r="5" fill="#2c1e09" stroke="#ffc35a" stroke-width="1.6"/>
+  <circle cx="70" cy="133" r="1.8" fill="#ffe5b0"/>
+</svg>
