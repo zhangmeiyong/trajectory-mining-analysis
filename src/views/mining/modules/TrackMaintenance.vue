@@ -18,15 +18,19 @@
     </div>
 
     <panel-section title="按天统计处理" subtitle="需维护占比超过 10% 时，提示统计价值可能不足" class="daily-panel">
+      <!-- 离线统计标识暂时不需要，先注释
       <template #actions><span class="status-tag info">离线统计 · T+1</span></template>
+      -->
       <el-table :data="dailyStats" stripe :row-class-name="dailyRowClass">
         <el-table-column prop="date" label="统计日期" min-width="125"><template #default="{ row }"><span class="mono">{{ row.date }}</span></template></el-table-column>
         <el-table-column prop="seaCount" label="海面目标航迹" min-width="125" align="right"><template #default="{ row }">{{ row.status === 'unprocessed' ? '—' : row.seaCount + ' 条' }}</template></el-table-column>
         <el-table-column label="海面需维护占比" min-width="135" align="right"><template #default="{ row }"><span :class="ratioClass(row.seaRatio)">{{ formatRatio(row.seaRatio) }}</span></template></el-table-column>
         <el-table-column prop="airCount" label="空中目标航迹" min-width="125" align="right"><template #default="{ row }">{{ row.status === 'unprocessed' ? '—' : row.airCount + ' 条' }}</template></el-table-column>
         <el-table-column label="空中需维护占比" min-width="135" align="right"><template #default="{ row }"><span :class="ratioClass(row.airRatio)">{{ formatRatio(row.airRatio) }}</span></template></el-table-column>
+        <!-- 处理状态、操作两列暂时不需要，先注释
         <el-table-column label="处理状态" min-width="100"><template #default="{ row }"><span :class="['status-tag', statusMeta(row.status).type]">{{ statusMeta(row.status).text }}</span></template></el-table-column>
         <el-table-column label="操作" width="110" fixed="right"><template #default="{ row }"><el-button size="mini" :type="row.status === 'unprocessed' ? 'primary' : 'default'" :loading="row.status === 'processing'" @click="processDay(row)">{{ row.status === 'unprocessed' ? '处理当天' : '重新处理' }}</el-button></template></el-table-column>
+        -->
       </el-table>
     </panel-section>
 
