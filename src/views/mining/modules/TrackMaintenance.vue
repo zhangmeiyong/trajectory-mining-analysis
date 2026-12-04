@@ -1,10 +1,10 @@
 <template>
   <div class="maintenance-page">
     <div class="metric-grid">
-      <div class="metric-card"><div class="metric-label">待维护航迹信息<i class="el-icon-warning-outline"></i></div><div class="metric-value">{{ unmatched.length }}<small>项</small></div><div class="metric-trend"><span class="warn">较昨日新增 2 项</span></div></div>
-      <div class="metric-card"><div class="metric-label">近 7 日航迹总量<i class="el-icon-data-line"></i></div><div class="metric-value">1,284<small>条</small></div><div class="metric-trend"><span class="up">↑ 8.6%</span> 较前 7 日</div></div>
-      <div class="metric-card"><div class="metric-label">模型映射完成率<i class="el-icon-circle-check"></i></div><div class="metric-value">{{ mappingRate }}<small>%</small></div><div class="metric-trend">已建立 {{ 126 + aliasCount }} 条别名映射</div></div>
-      <div class="metric-card"><div class="metric-label">已处理统计日期<i class="el-icon-calendar"></i></div><div class="metric-value">{{ processedDays }}<small>/ {{ dailyStats.length }} 天</small></div><div class="metric-trend">最近处理：11 月 30 日</div></div>
+      <div class="metric-card"><div class="metric-label">待维护航迹信息<i class="el-icon-warning-outline"></i></div><div class="metric-value">{{ stats.unprocessedSubCategoryCount }}<small>项</small></div><div class="metric-trend"><span class="warn">较昨日新增 2 项</span></div></div>
+      <div class="metric-card"><div class="metric-label">近 {{ scanDays }} 日航迹总量<i class="el-icon-data-line"></i></div><div class="metric-value">{{ stats.periodTrackCount }}<small>条</small></div><div class="metric-trend"><span class="up">↑ 8.6%</span> 较前 {{ scanDays }} 日</div></div>
+      <div class="metric-card"><div class="metric-label">模型映射完成率<i class="el-icon-circle-check"></i></div><div class="metric-value">{{ matchedRatioPercent }}<small>%</small></div><div class="metric-trend">已建立 {{ 126 + aliasCount }} 条别名映射</div></div>
+      <div class="metric-card"><div class="metric-label">已处理统计日期<i class="el-icon-calendar"></i></div><div class="metric-value">{{ processedDateParts.done }}<small>/ {{ processedDateParts.total }} 天</small></div><div class="metric-trend">最近处理：11 月 30 日</div></div>
     </div>
 
     <div class="toolbar">
@@ -87,8 +87,7 @@
 
 <script>
 import PanelSection from '../components/PanelSection.vue'
-import { dailyStatsSeed } from '../mock/maintenance'
-import { fetchModelTree, fetchUnmatchedList, saveAliasMapping, fetchIgnoredList, ignoreUnmatched, revokeIgnore as revokeIgnoreApi } from '@/api/mining/maintenance'
+import { fetchModelTree, fetchUnmatchedList, saveAliasMapping, fetchIgnoredList, ignoreUnmatched, revokeIgnore as revokeIgnoreApi, fetchTrackInfoStats } from '@/api/mining/maintenance'
 import { downloadCsv } from '../utils'
 
 export default {
@@ -97,10 +96,12 @@ export default {
   data() {
     return {
       scanDays: 7, scanning: false, lastScan: '',
+      // 顶部四项统计指标，来自 trackInfoStats 接口
+      stats: { unprocessedSubCategoryCount: 0, periodTrackCount: 0, modelNameMatchedRatio: 0, processedStatDateRatio: '0/0' },
       modelTree: [], treeLoading: false,
-      unmatched: [], unmatchedLoading: false, initialUnmatchedCount: 0,
+      unmatched: [], unmatchedLoading: false,
       ignored: [], ignoredLoading: false,
-      dailyStats: dailyStatsSeed.map(item => ({ ...item })),
+      dailyStats: [],
       selectedRows: [], selectedNode: null, treeKeyword: '', unmatchedKeyword: '', ignoreKeyword: '',
       aliasDialogVisible: false, aliasTarget: null, aliasSaving: false, ignoreDialogVisible: false, aliasCount: 0
     }
@@ -114,12 +115,15 @@ export default {
       const key = this.ignoreKeyword.trim().toLowerCase()
       return this.ignored.filter(item => !key || item.unmatchedName.toLowerCase().includes(key))
     },
-    mappingRate() {
-      // 以首次加载的清单数量为基准，别名映射越多完成率越高。
-      const processed = Math.max(0, this.initialUnmatchedCount - this.unmatched.length)
-      return Math.min(100, 92.4 + this.aliasCount * 0.4 + processed * 0.2).toFixed(1)
+    // 接口返回 0~1 小数，换算为百分数展示
+    matchedRatioPercent() {
+      return (Number(this.stats.modelNameMatchedRatio || 0) * 100).toFixed(1)
     },
-    processedDays() { return this.dailyStats.filter(item => item.status === 'processed').length }
+    // '3/4' → { done: '3', total: '4' }
+    processedDateParts() {
+      const [done = '0', total = '0'] = String(this.stats.processedStatDateRatio || '0/0').split('/')
+      return { done, total }
+    }
   },
   watch: {
     treeKeyword(value) { this.$refs.modelTree.filter(value) },
@@ -129,8 +133,30 @@ export default {
     this.loadModelTree()
     this.loadUnmatched()
     this.loadIgnored()
+    // 进入页面默认按当前扫描时段（近 7 天）拉取统计总览
+    this.loadStats()
   },
   methods: {
+    // 顶部四项指标 + 按天统计列表；占比为 0~1 小数，统一换算成百分数后交给展示层。
+    async loadStats() {
+      try {
+        const res = await fetchTrackInfoStats({ days: this.scanDays })
+        const data = res.data || {}
+        this.stats = {
+          unprocessedSubCategoryCount: data.unprocessedSubCategoryCount || 0,
+          periodTrackCount: data.periodTrackCount || 0,
+          modelNameMatchedRatio: data.modelNameMatchedRatio || 0,
+          processedStatDateRatio: data.processedStatDateRatio || '0/0'
+        }
+        this.dailyStats = (data.dailyStats || []).map(item => ({
+          ...item,
+          seaRatio: item.seaRatio == null ? null : Number((item.seaRatio * 100).toFixed(1)),
+          airRatio: item.airRatio == null ? null : Number((item.airRatio * 100).toFixed(1))
+        }))
+      } catch (e) {
+        // 错误提示已由 request.js 拦截器统一处理
+      }
+    },
     async loadModelTree() {
       this.treeLoading = true
       try {
@@ -147,7 +173,6 @@ export default {
       try {
         const res = await fetchUnmatchedList()
         this.unmatched = res.data || []
-        if (!this.initialUnmatchedCount) this.initialUnmatchedCount = this.unmatched.length
       } catch (e) {
         // 错误提示已由 request.js 拦截器统一处理
       } finally {
@@ -171,13 +196,13 @@ export default {
       this.selectedNode = data
       this.$refs.modelTree.setCurrentKey(data.id)
     },
-    // 后端暂未提供独立扫描接口，先以重新拉取待维护清单代替；scanDays 参数待接口就绪后透传。
+    // 点击扫描：按所选时段重新拉取统计总览与待维护清单。
     async scanUnmatched() {
       this.scanning = true
       try {
-        await this.loadUnmatched()
+        await Promise.all([this.loadStats(), this.loadUnmatched()])
         this.lastScan = `已扫描近 ${this.scanDays} 天 · 刚刚更新`
-        this.$message.success(`扫描完成，发现 ${this.unmatched.length} 项待维护信息`)
+        this.$message.success(`扫描完成，发现 ${this.stats.unprocessedSubCategoryCount} 项待维护信息`)
       } finally {
         this.scanning = false
       }

@@ -11,6 +11,25 @@ import request from '@/utils/request'
  */
 
 /**
+ * 扫描/统计总览：页面顶部四项指标 + 按天统计处理列表
+ * @param {Object} params - { days?: 扫描时段（近 7/14/30 天，数字，默认 7） }
+ * 返回 data：{
+ *   unprocessedSubCategoryCount: 待维护航迹信息数,
+ *   periodTrackCount: 周期内航迹总量,
+ *   modelNameMatchedRatio: 模型映射完成率（0~1 小数，如 0.91，页面需 ×100 换算）,
+ *   processedStatDateRatio: '已处理/全部' 日期数字符串（如 '3/4'）,
+ *   dailyStats: [{ date, seaCount, seaRatio(0~1 小数), airCount, airRatio(0~1 小数), status }]
+ * }
+ */
+export function fetchTrackInfoStats(params) {
+  return request({
+    url: '/business/wxyp/trackInfo/trackInfoStats',
+    method: 'get',
+    params
+  })
+}
+
+/**
  * 获取模型树（飞机/舰船 → 子类型 → 模型名 三级结构）
  * 返回示例：[{ id, label, level: 1, children: [...] }]
  */
