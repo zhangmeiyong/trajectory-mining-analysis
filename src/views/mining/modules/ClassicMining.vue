@@ -40,7 +40,7 @@
       <div v-else class="empty-state"><i class="el-icon-folder-opened"></i><p>没有符合当前筛选条件的模板</p><el-button @click="resetFilters">重置筛选</el-button></div>
     </panel-section>
 
-    <el-dialog title="典型航迹聚类任务" :visible.sync="clusterDialogVisible" width="500px" :close-on-click-modal="false" :show-close="!clustering">
+    <el-dialog title="典型航迹聚类任务" :visible.sync="clusterDialogVisible" width="500px" :close-on-click-modal="false" :show-close="!clustering" append-to-body>
       <div class="cluster-progress">
         <div class="cluster-orbit" :class="{ running: clustering }"><i class="el-icon-share"></i></div>
         <h3>{{ clustering ? '正在分析历史航迹特征' : '聚类任务已完成' }}</h3>
@@ -51,7 +51,7 @@
       <template #footer><el-button v-if="!clustering" type="primary" @click="clusterDialogVisible=false">查看聚类结果</el-button></template>
     </el-dialog>
 
-    <el-dialog title="命名与标注" :visible.sync="editDialogVisible" width="520px">
+    <el-dialog title="命名与标注" :visible.sync="editDialogVisible" width="520px" append-to-body>
       <el-form label-position="top">
         <el-form-item label="模板名称" required><el-input v-model="editForm.name" maxlength="30" show-word-limit /></el-form-item>
         <el-form-item label="航迹描述"><el-input v-model="editForm.description" type="textarea" :rows="4" maxlength="120" show-word-limit /></el-form-item>
@@ -59,7 +59,7 @@
       <template #footer><el-button @click="editDialogVisible=false">取消</el-button><el-button type="primary" @click="saveTemplate">保存标注</el-button></template>
     </el-dialog>
 
-    <el-dialog title="经典航迹模板详情" :visible.sync="detailDialogVisible" width="650px">
+    <el-dialog title="经典航迹模板详情" :visible.sync="detailDialogVisible" width="650px" append-to-body>
       <template v-if="detailItem">
         <div class="detail-route"><svg viewBox="0 0 260 90" preserveAspectRatio="none"><rect width="260" height="90" fill="#111c2e"/><polyline :points="detailItem.points" fill="none" :stroke="detailItem.color" stroke-width="2" stroke-linecap="round"/></svg></div>
         <div class="detail-grid"><div><span>模板名称</span><strong>{{ detailItem.name }}</strong></div><div><span>模式类型</span><strong>{{ detailItem.patternType }}</strong></div><div><span>对象 / 子类型</span><strong>{{ detailItem.objectType }} / {{ detailItem.subtype }}</strong></div><div><span>模型</span><strong>{{ detailItem.model }}</strong></div><div><span>航程 / 样本</span><strong>{{ detailItem.rangeKm }} km / {{ detailItem.samples }} 条</strong></div><div><span>聚类置信度</span><strong class="text-success">{{ detailItem.confidence }}%</strong></div></div>

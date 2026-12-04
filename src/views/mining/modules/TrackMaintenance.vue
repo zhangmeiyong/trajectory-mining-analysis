@@ -13,27 +13,27 @@
       <el-button type="primary" icon="el-icon-search" :loading="scanning" @click="scanUnmatched">扫描</el-button>
       <span class="filter-hint" v-if="lastScan"><i class="el-icon-time"></i>{{ lastScan }}</span>
       <div class="toolbar-spacer"></div>
-      <el-button icon="el-icon-document" @click="ignoreDialogVisible = true">忽略记录 <span class="text-muted">({{ ignored.length }})</span></el-button>
+      <el-button icon="el-icon-document" @click="openIgnoreDialog">忽略记录 <span class="text-muted">({{ ignored.length }})</span></el-button>
       <el-button type="primary" plain icon="el-icon-download" :disabled="!selectedRows.length" @click="exportWorkOrders">导出选中工单 <span v-if="selectedRows.length">({{ selectedRows.length }})</span></el-button>
     </div>
 
     <panel-section title="按天统计处理" subtitle="需维护占比超过 10% 时，提示统计价值可能不足" class="daily-panel">
-      <!-- <template #actions><span class="status-tag info">离线统计 · T+1</span></template> -->
+      <template #actions><span class="status-tag info">离线统计 · T+1</span></template>
       <el-table :data="dailyStats" stripe :row-class-name="dailyRowClass">
         <el-table-column prop="date" label="统计日期" min-width="125"><template #default="{ row }"><span class="mono">{{ row.date }}</span></template></el-table-column>
         <el-table-column prop="seaCount" label="海面目标航迹" min-width="125" align="right"><template #default="{ row }">{{ row.status === 'unprocessed' ? '—' : row.seaCount + ' 条' }}</template></el-table-column>
         <el-table-column label="海面需维护占比" min-width="135" align="right"><template #default="{ row }"><span :class="ratioClass(row.seaRatio)">{{ formatRatio(row.seaRatio) }}</span></template></el-table-column>
         <el-table-column prop="airCount" label="空中目标航迹" min-width="125" align="right"><template #default="{ row }">{{ row.status === 'unprocessed' ? '—' : row.airCount + ' 条' }}</template></el-table-column>
         <el-table-column label="空中需维护占比" min-width="135" align="right"><template #default="{ row }"><span :class="ratioClass(row.airRatio)">{{ formatRatio(row.airRatio) }}</span></template></el-table-column>
-        <!-- <el-table-column label="处理状态" min-width="100"><template #default="{ row }"><span :class="['status-tag', statusMeta(row.status).type]">{{ statusMeta(row.status).text }}</span></template></el-table-column>
-        <el-table-column label="操作" width="110" fixed="right"><template #default="{ row }"><el-button size="mini" :type="row.status === 'unprocessed' ? 'primary' : 'default'" :loading="row.status === 'processing'" @click="processDay(row)">{{ row.status === 'unprocessed' ? '处理当天' : '重新处理' }}</el-button></template></el-table-column> -->
+        <el-table-column label="处理状态" min-width="100"><template #default="{ row }"><span :class="['status-tag', statusMeta(row.status).type]">{{ statusMeta(row.status).text }}</span></template></el-table-column>
+        <el-table-column label="操作" width="110" fixed="right"><template #default="{ row }"><el-button size="mini" :type="row.status === 'unprocessed' ? 'primary' : 'default'" :loading="row.status === 'processing'" @click="processDay(row)">{{ row.status === 'unprocessed' ? '处理当天' : '重新处理' }}</el-button></template></el-table-column>
       </el-table>
     </panel-section>
 
     <div class="maintenance-workspace">
       <panel-section title="模型树" subtitle="选择 2 级或 3 级节点作为别名归属" class="tree-panel">
         <el-input v-model="treeKeyword" prefix-icon="el-icon-search" clearable placeholder="搜索模型节点" style="margin-bottom:12px" />
-        <div class="tree-scroll">
+        <div class="tree-scroll" v-loading="treeLoading">
           <el-tree ref="modelTree" :data="modelTree" node-key="id" default-expand-all highlight-current :props="{ label: 'label', children: 'children' }" :filter-node-method="filterTreeNode" @node-click="selectTreeNode" />
         </div>
         <div class="tree-selection">
@@ -46,10 +46,10 @@
       <panel-section title="待维护清单" subtitle="融合航迹中无法与模型树对应的子类型 / 模型名" class="unmatched-panel">
         <template #actions><el-input v-model="unmatchedKeyword" prefix-icon="el-icon-search" clearable placeholder="筛选名称 / 批号" style="width:210px" /></template>
         <div class="unmatched-table-wrap">
-          <el-table :data="filteredUnmatched" stripe height="100%" @selection-change="selectedRows = $event">
+          <el-table v-loading="unmatchedLoading" :data="filteredUnmatched" stripe height="100%" @selection-change="selectedRows = $event">
             <el-table-column type="selection" width="42" />
             <el-table-column prop="name" label="未对应名称" min-width="130"><template #default="{ row }"><strong class="mono unmatched-name">{{ row.name }}</strong></template></el-table-column>
-            <el-table-column prop="count" label="出现次数" width="100" align="center" sortable><template #default="{ row }">{{ row.count }} 次</template></el-table-column>
+            <el-table-column prop="count" label="出现次数" width="90" align="right" sortable><template #default="{ row }">{{ row.count }} 次</template></el-table-column>
             <el-table-column prop="lastTime" label="最近出现时间" min-width="160"><template #default="{ row }"><span class="mono">{{ row.lastTime }}</span></template></el-table-column>
             <el-table-column prop="lastBatchNo" label="最近出现批号" min-width="120"><template #default="{ row }"><span class="mono">{{ row.lastBatchNo }}</span></template></el-table-column>
             <el-table-column label="操作" width="150" fixed="right"><template #default="{ row }"><button class="link-button" @click="openAliasDialog(row)">作为别名</button><button class="link-button danger" @click="ignoreItem(row)">忽略</button></template></el-table-column>
@@ -59,21 +59,21 @@
       </panel-section>
     </div>
 
-    <el-dialog title="确认别名映射" :visible.sync="aliasDialogVisible" width="480px">
+    <el-dialog title="确认别名映射" :visible.sync="aliasDialogVisible" width="480px" append-to-body>
       <div v-if="aliasTarget" class="alias-confirm">
         <p>将未对应名称映射至当前选中的模型节点：</p>
         <div class="alias-flow"><strong>{{ aliasTarget.name }}</strong><i class="el-icon-right"></i><strong class="text-primary">{{ selectedNode && selectedNode.label }}</strong></div>
         <el-alert title="保存后，新航迹统计将按此映射归一模型名称。" type="info" :closable="false" show-icon />
       </div>
-      <template #footer><el-button @click="aliasDialogVisible=false">取消</el-button><el-button type="primary" @click="confirmAlias">确认映射</el-button></template>
+      <template #footer><el-button @click="aliasDialogVisible=false">取消</el-button><el-button type="primary" :loading="aliasSaving" @click="confirmAlias">确认映射</el-button></template>
     </el-dialog>
 
-    <el-dialog title="忽略记录" :visible.sync="ignoreDialogVisible" width="720px">
+    <el-dialog title="忽略记录" :visible.sync="ignoreDialogVisible" width="720px" append-to-body>
       <el-input v-model="ignoreKeyword" prefix-icon="el-icon-search" clearable placeholder="按名称筛选" style="width:240px;margin-bottom:14px" />
-      <el-table :data="filteredIgnored" stripe max-height="320">
-        <el-table-column prop="name" label="名称" min-width="160" />
-        <el-table-column prop="ignoreCount" label="忽略次数" width="100" align="right" />
-        <el-table-column prop="ignoredAt" label="最近忽略时间" min-width="180" />
+      <el-table v-loading="ignoredLoading" :data="filteredIgnored" stripe max-height="320">
+        <el-table-column prop="unmatchedName" label="名称" min-width="160" />
+        <el-table-column prop="ignoreTimes" label="忽略次数" width="100" align="right" />
+        <el-table-column prop="updateTime" label="最近忽略时间" min-width="180"><template #default="{ row }"><span class="mono">{{ row.updateTime }}</span></template></el-table-column>
         <el-table-column label="操作" width="90"><template #default="{ row }"><button class="link-button" @click="revokeIgnore(row)">撤销忽略</button></template></el-table-column>
       </el-table>
       <template #footer><span class="dialog-footnote">撤销后，该名称将重新进入待维护清单</span><el-button @click="ignoreDialogVisible=false">关闭</el-button></template>
@@ -83,7 +83,8 @@
 
 <script>
 import PanelSection from '../components/PanelSection.vue'
-import { modelTree, unmatchedSeed, dailyStatsSeed, ignoredSeed } from '../mock/maintenance'
+import { dailyStatsSeed } from '../mock/maintenance'
+import { fetchModelTree, fetchUnmatchedList, saveAliasMapping, fetchIgnoredList, ignoreUnmatched, revokeIgnore as revokeIgnoreApi } from '@/api/mining/maintenance'
 import { downloadCsv } from '../utils'
 
 export default {
@@ -91,10 +92,13 @@ export default {
   components: { PanelSection },
   data() {
     return {
-      scanDays: 7, scanning: false, lastScan: '', modelTree,
-      unmatched: unmatchedSeed.map(item => ({ ...item })), dailyStats: dailyStatsSeed.map(item => ({ ...item })), ignored: ignoredSeed.map(item => ({ ...item })),
+      scanDays: 7, scanning: false, lastScan: '',
+      modelTree: [], treeLoading: false,
+      unmatched: [], unmatchedLoading: false, initialUnmatchedCount: 0,
+      ignored: [], ignoredLoading: false,
+      dailyStats: dailyStatsSeed.map(item => ({ ...item })),
       selectedRows: [], selectedNode: null, treeKeyword: '', unmatchedKeyword: '', ignoreKeyword: '',
-      aliasDialogVisible: false, aliasTarget: null, ignoreDialogVisible: false, aliasCount: 0
+      aliasDialogVisible: false, aliasTarget: null, aliasSaving: false, ignoreDialogVisible: false, aliasCount: 0
     }
   },
   computed: {
@@ -104,53 +108,126 @@ export default {
     },
     filteredIgnored() {
       const key = this.ignoreKeyword.trim().toLowerCase()
-      return this.ignored.filter(item => !key || item.name.toLowerCase().includes(key))
+      return this.ignored.filter(item => !key || item.unmatchedName.toLowerCase().includes(key))
     },
-    mappingRate() { return (92.4 + this.aliasCount * 0.4 + (unmatchedSeed.length - this.unmatched.length - this.aliasCount) * 0.2).toFixed(1) },
+    mappingRate() {
+      // 以首次加载的清单数量为基准，别名映射越多完成率越高。
+      const processed = Math.max(0, this.initialUnmatchedCount - this.unmatched.length)
+      return Math.min(100, 92.4 + this.aliasCount * 0.4 + processed * 0.2).toFixed(1)
+    },
     processedDays() { return this.dailyStats.filter(item => item.status === 'processed').length }
   },
   watch: {
     treeKeyword(value) { this.$refs.modelTree.filter(value) },
     unmatched: { immediate: true, handler(value) { this.$emit('maintenance-count', value.length) } }
   },
+  created() {
+    this.loadModelTree()
+    this.loadUnmatched()
+    this.loadIgnored()
+  },
   methods: {
+    async loadModelTree() {
+      this.treeLoading = true
+      try {
+        const res = await fetchModelTree()
+        this.modelTree = res.data || []
+      } catch (e) {
+        // 错误提示已由 request.js 拦截器统一处理
+      } finally {
+        this.treeLoading = false
+      }
+    },
+    async loadUnmatched() {
+      this.unmatchedLoading = true
+      try {
+        const res = await fetchUnmatchedList()
+        this.unmatched = res.data || []
+        if (!this.initialUnmatchedCount) this.initialUnmatchedCount = this.unmatched.length
+      } catch (e) {
+        // 错误提示已由 request.js 拦截器统一处理
+      } finally {
+        this.unmatchedLoading = false
+      }
+    },
+    async loadIgnored() {
+      this.ignoredLoading = true
+      try {
+        const res = await fetchIgnoredList()
+        this.ignored = res.data || []
+      } catch (e) {
+        // 错误提示已由 request.js 拦截器统一处理
+      } finally {
+        this.ignoredLoading = false
+      }
+    },
     filterTreeNode(value, data) { return !value || data.label.toLowerCase().includes(value.toLowerCase()) },
     selectTreeNode(data) {
       if (data.level === 1) { this.$message.info('请选择子类型（2 级）或模型名（3 级）节点'); return }
       this.selectedNode = data
       this.$refs.modelTree.setCurrentKey(data.id)
     },
-    scanUnmatched() {
+    // 后端暂未提供独立扫描接口，先以重新拉取待维护清单代替；scanDays 参数待接口就绪后透传。
+    async scanUnmatched() {
       this.scanning = true
-      // 模拟 API-02 扫描请求；真实接入时替换为后端接口调用。
-      setTimeout(() => { this.scanning = false; this.lastScan = `已扫描近 ${this.scanDays} 天 · 刚刚更新`; this.$message.success(`扫描完成，发现 ${this.unmatched.length} 项待维护信息`) }, 700)
+      try {
+        await this.loadUnmatched()
+        this.lastScan = `已扫描近 ${this.scanDays} 天 · 刚刚更新`
+        this.$message.success(`扫描完成，发现 ${this.unmatched.length} 项待维护信息`)
+      } finally {
+        this.scanning = false
+      }
     },
     openAliasDialog(row) {
       if (!this.selectedNode) { this.$message.warning('请先在左侧模型树中选择子类型或模型名节点'); return }
       this.aliasTarget = row
       this.aliasDialogVisible = true
     },
-    confirmAlias() {
-      this.unmatched = this.unmatched.filter(item => item.name !== this.aliasTarget.name)
-      this.aliasCount += 1
-      this.$message.success(`已将 ${this.aliasTarget.name} 映射为 ${this.selectedNode.label} 的别名`)
-      this.aliasDialogVisible = false
-      this.aliasTarget = null
+    // 接口入参约定：modelName 模型名称（选中树节点），alias 别名（未对应名称），source 批号（该行 lastBatchNo）。
+    async confirmAlias() {
+      this.aliasSaving = true
+      try {
+        await saveAliasMapping({
+          modelName: this.selectedNode.label,
+          alias: this.aliasTarget.name,
+          source: this.aliasTarget.lastBatchNo
+        })
+        this.unmatched = this.unmatched.filter(item => item.name !== this.aliasTarget.name)
+        this.aliasCount += 1
+        this.$message.success(`已将 ${this.aliasTarget.name} 映射为 ${this.selectedNode.label} 的别名`)
+        this.aliasDialogVisible = false
+        this.aliasTarget = null
+      } catch (e) {
+        // 错误提示已由 request.js 拦截器统一处理
+      } finally {
+        this.aliasSaving = false
+      }
     },
+    // 后端待维护清单为全量数据（忽略后接口不会移除该项），成功后本地移除该行并同步忽略记录。
     ignoreItem(row) {
-      this.$confirm(`忽略“${row.name}”后，它将不再出现在待维护清单中。`, '确认忽略', { confirmButtonText: '确认忽略', cancelButtonText: '取消', type: 'warning' }).then(() => {
+      this.$confirm(`忽略“${row.name}”后，它将不再出现在待维护清单中。`, '确认忽略', { confirmButtonText: '确认忽略', cancelButtonText: '取消', type: 'warning' }).then(async () => {
+        await ignoreUnmatched({ unmatchedName: row.name })
         this.unmatched = this.unmatched.filter(item => item.name !== row.name)
-        const existing = this.ignored.find(item => item.name === row.name)
-        if (existing) { existing.ignoreCount += 1; existing.ignoredAt = row.lastTime }
-        else this.ignored.unshift({ name: row.name, ignoreCount: 1, ignoredAt: row.lastTime, source: row })
-        this.$message.success('已忽略并保留操作记录')
-      }).catch(() => {})
+        this.$message.success(`已忽略 ${row.name}`)
+        this.loadIgnored()
+      }).catch(() => {
+        // 取消操作或接口失败（失败提示已由 request.js 拦截器统一处理）
+      })
     },
-    revokeIgnore(row) {
-      this.ignored = this.ignored.filter(item => item.name !== row.name)
-      const source = row.source || unmatchedSeed.find(item => item.name === row.name)
-      this.unmatched.unshift(source ? { ...source } : { name: row.name, count: 1, lastTime: row.ignoredAt, lastBatchNo: '待重新扫描', start: row.ignoredAt, end: row.ignoredAt })
-      this.$message.success(`已撤销对 ${row.name} 的忽略`)
+    // 撤销成功后重新拉取忽略记录与待维护清单，与后端数据保持一致。
+    async revokeIgnore(row) {
+      try {
+        await revokeIgnoreApi({ unmatchedName: row.unmatchedName })
+        this.$message.success(`已撤销对 ${row.unmatchedName} 的忽略`)
+        this.loadIgnored()
+        this.loadUnmatched()
+      } catch (e) {
+        // 错误提示已由 request.js 拦截器统一处理
+      }
+    },
+    openIgnoreDialog() {
+      this.ignoreDialogVisible = true
+      this.loadIgnored()
     },
     exportWorkOrders() {
       // 业务要求每个待建模型导出独立 CSV；BOM 保证 Excel 打开中文不乱码。

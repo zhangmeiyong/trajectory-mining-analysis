@@ -26,7 +26,9 @@ const ToastConstructor = Vue.extend({
   }
 })
 
-function show(message, type = 'info', duration = 2500) {
+function show(message, type = 'info', duration) {
+  // 错误提示停留更久，确保用户能读完接口返回的 msg
+  const finalDuration = duration || (type === 'error' ? 4500 : 2500)
   const instance = new ToastConstructor({ el: document.createElement('div') })
   instance.message = message
   instance.type = type
@@ -38,7 +40,7 @@ function show(message, type = 'info', duration = 2500) {
       document.body.removeChild(instance.$el)
       instance.$destroy()
     }, 300)
-  }, duration)
+  }, finalDuration)
 }
 
 export default {

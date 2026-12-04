@@ -12,8 +12,8 @@ import { tooltipStyle } from '../utils'
 export default {
   name: 'QuantileCharts', components: { EChart }, props: { metrics: Array },
   computed: {
-    // 飞机 6 子图按 3 列两行，舰船 4 子图按 2 列两行，保证单个图有足够高度。
-    cols() { return (this.metrics && this.metrics.length) > 4 ? 3 : 2 }
+    // 当前对象的全部指标强制一行展示，图表高度随统计面板自动撑满。
+    cols() { return this.metrics && this.metrics.length ? this.metrics.length : 1 }
   },
   methods: {
     buildOption(metric) {

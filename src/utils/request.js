@@ -20,6 +20,8 @@ service.interceptors.request.use(
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`
     }
+    // 跳过免费版 ngrok 的浏览器警告页（生产环境直连 ngrok 后端时必需；走 dev 代理时无害）
+    config.headers['ngrok-skip-browser-warning'] = 'true'
     return config
   },
   error => {
@@ -34,16 +36,20 @@ service.interceptors.response.use(
   response => {
     const res = response.data
 
-    // 若后端返回业务码，可在此统一处理（示例：code !== 200 视为失败）
+    // 后端返回业务码：code !== 200 视为失败，提示信息优先取后端返回的 msg 字段
     if (res && typeof res === 'object' && 'code' in res && res.code !== 200) {
-      Message.error(res.message || '请求失败')
-      return Promise.reject(new Error(res.message || '请求失败'))
+      const errorMsg = res.msg || res.message || '请求失败'
+      Message.error(errorMsg)
+      return Promise.reject(new Error(errorMsg))
     }
 
     return res
   },
   error => {
     const status = error.response && error.response.status
+    // HTTP 层错误时，响应体中若带有后端 msg 也优先展示
+    const data = error.response && error.response.data
+    const backendMsg = data && typeof data === 'object' ? (data.msg || data.message) : ''
 
     if (status === 401) {
       // Token 失效，清理并跳转登录页
@@ -53,13 +59,13 @@ service.interceptors.response.use(
         window.location.hash = '#/login'
       }
     } else if (status === 403) {
-      Message.error('没有权限执行此操作')
+      Message.error(backendMsg || '没有权限执行此操作')
     } else if (status === 404) {
-      Message.error('请求的资源不存在')
+      Message.error(backendMsg || '请求的资源不存在')
     } else if (status >= 500) {
-      Message.error('服务器开小差了，请稍后再试')
+      Message.error(backendMsg || '服务器开小差了，请稍后再试')
     } else {
-      Message.error(error.message || '网络异常')
+      Message.error(backendMsg || error.message || '网络异常')
     }
 
     return Promise.reject(error)
